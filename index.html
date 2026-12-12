@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-1GT8jZ0TkjrpAAWpD0qGZTTgx9HOpx1O805vyhNSbVs='; style-src 'unsafe-inline'">
+<title>MealLog で開く</title>
+<style>
+  body { font-family: -apple-system, system-ui, sans-serif; background: #f2f2f4; color: #1c1c1e; margin: 0; padding: 32px 20px; }
+  main { max-width: 480px; margin: 0 auto; background: #fff; border-radius: 24px; padding: 28px 22px; box-shadow: 0 8px 24px rgba(0,0,0,.06); }
+  h1 { font-size: 22px; margin: 0 0 8px; }
+  p { color: #6b6b70; font-size: 15px; line-height: 1.6; margin: 0 0 18px; }
+  a.button, button { display: block; width: 100%; box-sizing: border-box; text-align: center; font-size: 17px; font-weight: 700; padding: 16px; border-radius: 20px; border: 0; text-decoration: none; color: #1c1c1e; background: linear-gradient(135deg, #86E7AA, #A4C4F8); margin-bottom: 12px; }
+  button.sub { background: #ececf0; font-weight: 600; }
+  .note { font-size: 12px; }
+  @media (prefers-color-scheme: dark) { body { background: #000; color: #f2f2f7; } main { background: #1c1c1e; box-shadow: none; } p { color: #a1a1a6; } button.sub { background: #2c2c2e; color: #f2f2f7; } }
+</style>
+</head>
+<body>
+<main>
+  <h1 id="title">MealLog で開く</h1>
+  <p id="msg">開かないときは、下のボタンを押してください。</p>
+  <a class="button" id="open" href="#">MealLog で開く</a>
+  <button class="sub" id="copy" type="button">答えをコピー（MealLog で貼り付け）</button>
+  <p class="note">このページは AI の答えを MealLog に渡すだけです。食事の内容はアドレスの「#」より後ろにあり、サーバーには送られません。記録も保存もしません。</p>
+</main>
+<script>
+(function () {
+  var raw = location.hash.replace(/^#/, "") || location.search.replace(/^\?/, "");
+  var d = null;
+  raw.split("&").forEach(function (part) {
+    if (part.indexOf("d=") === 0 && d === null) {
+      try { d = decodeURIComponent(part.slice(2).replace(/\+/g, "%20")); } catch (e) { d = part.slice(2); }
+    }
+  });
+  var open = document.getElementById("open"), copy = document.getElementById("copy");
+  if (!d || d.length > 200000) {
+    document.getElementById("title").textContent = "食事の内容が見つかりません";
+    document.getElementById("msg").textContent = "AI の答えのリンクをそのまま押してください。";
+    open.style.display = "none"; copy.style.display = "none";
+    return;
+  }
+  var target = "meallog://ai?d=" + encodeURIComponent(d);
+  open.setAttribute("href", target);
+  copy.addEventListener("click", function () {
+    navigator.clipboard.writeText(d).then(function () { copy.textContent = "コピーしました"; }, function () { copy.textContent = "コピーできませんでした"; });
+  });
+  setTimeout(function () { location.href = target; }, 300);
+})();
+</script>
+</body>
+</html>
